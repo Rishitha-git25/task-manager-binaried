@@ -1,0 +1,61 @@
+<main class="app-shell">
+  <section class="panel">
+    <div class="header">
+      <h1>{{ title() }}</h1>
+      <p>Manage your tasks with a secure login.</p>
+    </div>
+
+    @if (!user()) {
+      <form class="auth-form" (ngSubmit)="submit()">
+        <div class="mode-switch">
+          <button type="button" [class.active]="mode() === 'login'" (click)="toggleMode('login')">Login</button>
+          <button type="button" [class.active]="mode() === 'register'" (click)="toggleMode('register')">Register</button>
+        </div>
+
+        <label>
+          Email
+          <input type="email" [(ngModel)]="email" name="email" required />
+        </label>
+
+        <label>
+          Password
+          <input type="password" [(ngModel)]="password" name="password" required />
+        </label>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <button class="primary" type="submit">{{ mode() === 'login' ? 'Login' : 'Register' }}</button>
+      </form>
+    }
+
+    @if (user()) {
+      <div class="task-area">
+        <div class="user-bar">
+          <span>Signed in as {{ user()?.email }}</span>
+          <button type="button" (click)="logout()">Logout</button>
+        </div>
+
+        <form class="task-form" (ngSubmit)="addTask()">
+          <input type="text" [(ngModel)]="titleInput" name="title" placeholder="Task title" />
+          <input type="text" [(ngModel)]="descriptionInput" name="description" placeholder="Description" />
+          <button class="primary" type="submit">Add Task</button>
+        </form>
+
+        <ul class="task-list">
+          @for (task of tasks(); track task.id) {
+            <li>
+              <label>
+                <input type="checkbox" [checked]="task.completed" (change)="toggleTask(task)" />
+                <span [class.done]="task.completed">{{ task.title }}</span>
+              </label>
+              <p>{{ task.description }}</p>
+              <button type="button" (click)="deleteTask(task)">Delete</button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+</main>

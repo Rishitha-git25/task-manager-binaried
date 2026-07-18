@@ -1,0 +1,87 @@
+<main class="app-shell">
+  <section class="panel">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Task dashboard</p>
+        <h1>{{ title() }}</h1>
+        <p class="subtext">A simple Angular dashboard backed by your Express API.</p>
+      </div>
+      @if (user()) {
+        <button class="secondary" type="button" (click)="logout()">Logout</button>
+      }
+    </header>
+
+    @if (!user()) {
+      <form class="auth-form" (ngSubmit)="submit()">
+        <div class="mode-switch">
+          <button type="button" [class.active]="mode() === 'login'" (click)="toggleMode('login')">Login</button>
+          <button type="button" [class.active]="mode() === 'register'" (click)="toggleMode('register')">Register</button>
+        </div>
+
+        <label>
+          Email
+          <input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required />
+        </label>
+
+        <label>
+          Password
+          <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
+        </label>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <button class="primary" type="submit">{{ loading() ? 'Working...' : (mode() === 'login' ? 'Login' : 'Register') }}</button>
+      </form>
+    }
+
+    @if (user()) {
+      <section class="dashboard">
+        <div class="summary-grid">
+          <article class="card">
+            <span class="card-label">Total tasks</span>
+            <strong>{{ tasks().length }}</strong>
+          </article>
+          <article class="card">
+            <span class="card-label">Completed</span>
+            <strong>{{ completedCount() }}</strong>
+          </article>
+          <article class="card">
+            <span class="card-label">Pending</span>
+            <strong>{{ pendingCount() }}</strong>
+          </article>
+        </div>
+
+        <div class="task-area">
+          <div class="user-bar">
+            <span>Signed in as {{ user()?.email }}</span>
+          </div>
+
+          <form class="task-form" (ngSubmit)="addTask()">
+            <input type="text" [ngModel]="titleInput()" (ngModelChange)="titleInput.set($event)" name="title" placeholder="Task title" />
+            <input type="text" [ngModel]="descriptionInput()" (ngModelChange)="descriptionInput.set($event)" name="description" placeholder="Description" />
+            <button class="primary" type="submit">Add Task</button>
+          </form>
+
+          @if (loading()) {
+            <p class="loading">Loading tasks...</p>
+          }
+
+          <ul class="task-list">
+            @for (task of tasks(); track task.id) {
+              <li>
+                <label>
+                  <input type="checkbox" [checked]="task.completed" (change)="toggleTask(task)" />
+                  <span [class.done]="task.completed">{{ task.title }}</span>
+                </label>
+                <p>{{ task.description }}</p>
+                <button class="secondary" type="button" (click)="deleteTask(task)">Delete</button>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+  </section>
+</main>
